@@ -27,6 +27,14 @@ Safely open-source any project through a 3-stage pipeline: **Fork** (strip secre
 
 ## Protocol
 
+### Agent names
+
+Installed with `setup.sh`, the three agents are `opensource-forker`, `opensource-sanitizer` and
+`opensource-packager`, as written in the steps below. Installed as a plugin, they are
+`opensource-pipeline:opensource-forker`, `opensource-pipeline:opensource-sanitizer` and
+`opensource-pipeline:opensource-packager`, and the bare names are not found. Use the form your
+agent list shows.
+
 ### /opensource fork PROJECT
 
 **Full pipeline — the main workflow.**

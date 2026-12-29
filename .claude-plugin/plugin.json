@@ -1,0 +1,17 @@
+{
+  "name": "opensource-pipeline",
+  "description": "Takes a private project to a public GitHub repo in three stages: a forker strips secrets, a sanitizer audits the copy, and a packager writes the docs. The publish step waits for your approval and refuses anything but the commit the sanitizer scanned.",
+  "author": {
+    "name": "herakles-dev",
+    "url": "https://github.com/herakles-dev"
+  },
+  "homepage": "https://github.com/herakles-dev/opensource-pipeline",
+  "repository": "https://github.com/herakles-dev/opensource-pipeline",
+  "license": "MIT",
+  "keywords": [
+    "open-source",
+    "security",
+    "secrets-detection",
+    "developer-tools"
+  ]
+}

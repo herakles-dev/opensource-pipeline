@@ -34,6 +34,16 @@ claude
 # Say: /opensource fork my-project
 ```
 
+### Or install it as a plugin
+
+In Claude Code 2.1.275 or later:
+
+```
+/plugin install opensource-pipeline --marketplace herakles-dev/claude-plugins
+```
+
+Installed this way, the command is `/opensource-pipeline:opensource fork my-project` and the agents are named `opensource-pipeline:opensource-forker` and so on.
+
 ## Prerequisites
 
 - [Claude Code](https://claude.ai/code) (the CLI: `npm install -g @anthropic-ai/claude-code`)
@@ -158,6 +168,7 @@ model: opus  # or haiku for faster/cheaper runs
 
 ```
 opensource-pipeline/
+  .claude-plugin/plugin.json             # Plugin manifest (icon.png beside it)
   CLAUDE.md                              # Claude Code context
   README.md                              # This file
   LICENSE                                # MIT
@@ -168,7 +179,7 @@ opensource-pipeline/
     opensource-forker.md                 # Stage 1: Fork & strip
     opensource-sanitizer.md              # Stage 2: Audit
     opensource-packager.md               # Stage 3: Package
-  tests/skills/                          # Run five of the shell blocks against throwaway directories
+  tests/skills/                          # Run five of the shell blocks against throwaway directories, and check the manifest
   examples/
     sample-fork-report.md               # Example forker output
     sample-sanitization-report.md        # Example sanitizer output
@@ -195,13 +206,13 @@ git pull
 ./setup.sh
 ```
 
-This overwrites the installed skill and agent files, so copy out any patterns you added to them first.
+This overwrites the installed skill and agent files, so copy out any patterns you added to them first. If you installed it as a plugin, update it with `claude plugin update opensource-pipeline@herakles-plugins` instead.
 
 If `~/.claude/skills/opensource/SKILL.md` has no "Step 5b", it is the old version. If you published a repo with it after fixing something the sanitizer flagged, look for that value in the repo's history and rotate it if it is there.
 
 ## Tests
 
-The test files extract five of the shell blocks (the forker's commit, the fold-in, the generated-files check, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested.
+Four of the test files extract five of the shell blocks (the forker's commit, the fold-in, the generated-files check, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested. A fifth test file checks the plugin manifest against what the docs say.
 
 ```bash
 (for t in tests/skills/*.test.js; do node "$t" || exit 1; done)

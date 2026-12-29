@@ -45,7 +45,8 @@ agents/opensource-forker.md         Copies project, strips secrets, generates .e
 agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs (21 patterns)
 agents/opensource-packager.md       Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
 setup.sh                           One-command installer
-tests/skills/*.test.js             Extract five of the shell blocks from the files above and run them
+.claude-plugin/plugin.json         Plugin manifest, for installing through a marketplace
+tests/skills/*.test.js             Run five of the shell blocks from the files above, and check the plugin manifest
 ```
 
 ## How It Works
