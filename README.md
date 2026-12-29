@@ -112,7 +112,7 @@ You can also just say "open source this project" or "make this public" in Claude
 ### Example prompts
 
 - `/opensource verify ~/code/my-api` scans a repo you already have and writes `SANITIZATION_REPORT.md` into it. It publishes nothing, so it is the easiest one to try first. A repo with more than one commit gets a FAIL even if no secrets turn up, because a release should be a single clean commit.
-- `/opensource package ~/code/my-api` writes `CLAUDE.md`, `setup.sh`, a license, a contributing guide and issue templates into that project, and writes or reworks its README. It asks for the license, GitHub owner and description first. It may run the `setup.sh` it wrote and start your app to test them. That testing could overwrite or delete `.env` and `.venv`, so use a copy if you need to keep either.
+- `/opensource package ~/code/my-api` writes `CLAUDE.md`, `setup.sh`, a license, a contributing guide and issue templates into that project, and writes or reworks its README. It asks for the license, GitHub owner and description first. It may run the `setup.sh` it wrote and start your app to test them. It is told to do that in a temporary copy and leave your `.env` alone.
 - `/opensource fork my-project` runs the full pipeline on a copy in `~/opensource-staging/` and asks before it creates the public repo.
 
 If you installed it as a plugin, start the commands with `/opensource-pipeline:opensource` instead of `/opensource`.
@@ -165,13 +165,14 @@ I don't collect anything. There is no server, analytics or account behind this. 
 - The staged copy and its two reports, in `~/opensource-staging/`. `verify` and `package` write into the project you point them at.
 - `<project-dir>.UNREADABLE_FILES.txt`, next to the project directory, if some files could not be read as text.
 - For the history check, the sanitizer writes the repo's full git history to a temp file, and is told to delete it when done.
+- If the packager tests its work, a temporary copy of the project without your `.env` files. Other files, including any that hold secrets, can end up in that copy. It is told to delete the copy when done.
 - Claude Code's own session history, which can hold what the agents read.
 
 The staged copy, the reports and the file list stay there after a run. Delete them when you no longer need them.
 
 **What it runs**
 
-`rsync` to copy, `git` to commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
+`rsync` to copy, `git` to commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app in a temporary copy, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
 
 ## Customization
 
@@ -211,7 +212,7 @@ opensource-pipeline/
     opensource-forker.md                 # Stage 1: Fork & strip
     opensource-sanitizer.md              # Stage 2: Audit
     opensource-packager.md               # Stage 3: Package
-  tests/skills/                          # Run five of the shell blocks against throwaway directories, and check the manifest
+  tests/skills/                          # Run six of the shell blocks against throwaway directories, and check the manifest
   examples/
     sample-fork-report.md               # Example forker output
     sample-sanitization-report.md        # Example sanitizer output
@@ -244,13 +245,13 @@ If `~/.claude/skills/opensource/SKILL.md` has no "Step 5b", it is the old versio
 
 ## Tests
 
-Four of the test files extract five of the shell blocks (the forker's commit, the fold-in, the generated-files check, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested. A fifth test file checks the plugin manifest against what the docs say.
+Four of the test files extract six of the shell blocks (the forker's commit, the fold-in, the generated-files check, the packager's test copy, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested. A fifth test file checks the plugin manifest against what the docs say.
 
 ```bash
 (for t in tests/skills/*.test.js; do node "$t" || exit 1; done)
 ```
 
-They need Node 18 or later, `bash` and `git`. The workflow in `.github/workflows/test.yml` runs them on Linux and macOS.
+They need Node 18 or later, `bash`, `git` and `rsync`. The workflow in `.github/workflows/test.yml` runs them on Linux and macOS.
 
 ## Credits
 

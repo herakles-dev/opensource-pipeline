@@ -5,6 +5,7 @@
  *     leave them out without any message)
  *   - the forker commit block and the fold-in block stopping when `cd` fails, so they never
  *     run `git add -A` and commit in whatever repository the caller happens to be in
+ *   - the packager's test copy leaving out the project's own .env
  *
  * Run with: node tests/skills/opensource-pipeline-additions.test.js
  */
@@ -20,6 +21,7 @@ const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..', '..');
 const SKILL_MD = path.join(ROOT, 'skills', 'opensource', 'SKILL.md');
 const FORKER_MD = path.join(ROOT, 'agents', 'opensource-forker.md');
+const PACKAGER_MD = path.join(ROOT, 'agents', 'opensource-packager.md');
 
 function bashBlock(file, after) {
   const section = fs.readFileSync(file, 'utf8').split(after)[1];
@@ -94,6 +96,7 @@ if (process.platform === 'win32') {
 const check = bashBlock(SKILL_MD, 'made it into the commit:');
 const foldIn = bashBlock(SKILL_MD, 'Fold changes in with:');
 const step6 = bashBlock(FORKER_MD, '### Step 6: Clean Git History');
+const testCopy = bashBlock(PACKAGER_MD, '### Step 8: Test in a Temporary Copy');
 
 test('generated-files check prints nothing when every file is in the commit', () => {
   withTmp((root) => {
@@ -183,6 +186,53 @@ test('forker commit block stops when the target does not exist and leaves the cu
     assert.strictEqual(git(dir, 'rev-parse', 'HEAD'), before, 'a commit was made in the bystander repo');
     assert.strictEqual(git(dir, 'rev-list', '--count', 'HEAD'), '1');
     assert.strictEqual(git(dir, 'ls-files'), 'tracked.txt', 'an untracked file was added');
+  });
+});
+
+// Runs the packager's copy block with TMPDIR inside `root`. On macOS mktemp may ignore TMPDIR, so the
+// test that gets a copy removes it itself.
+function makeCopy(root, project) {
+  return spawnSync('bash', ['-c', testCopy.replaceAll('PROJECT_DIR', project)], {
+    cwd: root, encoding: 'utf8', env: { ...ENV, TMPDIR: root },
+  });
+}
+
+test('packager test copy has the project files and .env.example but no .env', () => {
+  withTmp((root) => {
+    const dir = path.join(root, 'my project');
+    fs.mkdirSync(path.join(dir, 'api'), { recursive: true });
+    for (const d of ['.venv', 'venv', 'node_modules', '.git']) fs.mkdirSync(path.join(dir, d));
+    fs.chmodSync(dir, 0o755);
+    const put = (rel, text) => fs.writeFileSync(path.join(dir, rel), text);
+    put('.env', 'REAL=keep-me\n');
+    put('.env.local', 'REAL=keep-me\n');
+    put('api/.env', 'REAL=keep-me\n');
+    put('.venv/marker', 'x\n');
+    put('.env.example', 'REAL=placeholder\n');
+    put('setup.sh', 'cp .env.example .env\n');
+    const r = makeCopy(root, dir);
+    assert.strictEqual(r.status, 0, r.stderr);
+    const copy = r.stdout.trim();
+    assert.ok(copy && path.resolve(copy) !== path.resolve(dir), 'the block should print the path of the copy');
+    assert.deepStrictEqual(fs.readdirSync(copy).sort(), ['.env.example', 'api', 'setup.sh']);
+    assert.deepStrictEqual(fs.readdirSync(path.join(copy, 'api')), []);
+    // What the packager then does in the copy must not reach the project.
+    assert.strictEqual(sh('bash setup.sh && rm -rf .venv .env', copy).status, 0);
+    assert.strictEqual(fs.readFileSync(path.join(dir, '.env'), 'utf8'), 'REAL=keep-me\n');
+    assert.ok(fs.existsSync(path.join(dir, '.venv', 'marker')));
+    // The project's own permissions must not open the copy to other users.
+    assert.strictEqual(path.basename(copy), 'copy');
+    assert.strictEqual(fs.statSync(path.dirname(copy)).mode & 0o077, 0);
+    fs.rmSync(path.dirname(copy), { recursive: true, force: true });
+  });
+});
+
+test('packager test copy that fails prints no path and leaves nothing behind', () => {
+  withTmp((root) => {
+    const r = makeCopy(root, path.join(root, 'no-such-dir'));
+    assert.notStrictEqual(r.status, 0, 'the block should fail');
+    assert.strictEqual(r.stdout, '');
+    assert.deepStrictEqual(fs.readdirSync(root), []);
   });
 });
 

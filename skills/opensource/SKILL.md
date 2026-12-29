@@ -309,6 +309,11 @@ Agent(
 )
 ```
 
+The path can be the user's working directory. Never run `setup.sh` there, and never create, change or
+delete its `.env`, `.venv` or `node_modules`. The packager tests in a temporary copy (its Step 8). If
+the user wants the result tested and the packager's report does not say it was, ask the packager to
+do it rather than testing it yourself.
+
 ---
 
 ### /opensource list

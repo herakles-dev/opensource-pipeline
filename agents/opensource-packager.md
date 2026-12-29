@@ -223,12 +223,39 @@ Include: development setup, branch/PR workflow, code style notes from project an
 
 Create `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/feature_request.md` with standard templates including steps-to-reproduce and environment fields.
 
+### Step 8: Test in a Temporary Copy (optional)
+
+If you test `setup.sh` or start the app, do it in a temporary copy, never in the project directory.
+The project can be someone's working directory, with a `.env` that exists nowhere else. Make the copy
+with this block and no other method. Replace `PROJECT_DIR` with the project's path:
+
+```bash
+TMP="$(mktemp -d)" || exit 1
+rsync -a --include='.env.example' --exclude='.env*' --exclude='.git' --exclude='node_modules' \
+  --exclude='.venv' --exclude='venv' "PROJECT_DIR/" "$TMP/copy/" || { rm -rf "$TMP"; exit 1; }
+echo "$TMP/copy"
+```
+
+Start every command that runs `setup.sh` or the app with `cd` into the path the block printed, as in
+`cd /tmp/tmp.abc123/copy && ./setup.sh`. A shell variable does not carry over into your next command,
+and running the copy's `setup.sh` by its full path from the project directory can still write into
+the project. The copy leaves `.env` out, so `setup.sh` creates one from `.env.example` there, as it
+would on a fresh clone.
+
+The copy can still hold links, or virtualenvs under other names, that point into the project. Before
+running anything, look for them there with `find . -type l` and `find . -name pyvenv.cfg`. From the
+copy only, delete each link that points into the project and each directory that holds a
+`pyvenv.cfg`. Delete a link with plain `rm` and no trailing slash, so that what it points to is left
+alone. When done, stop anything you started and delete the directory that holds `copy`. If the copy
+cannot be made, skip the test.
+
 ## Output Format
 
 On completion, report:
 - Files generated (with line counts)
 - Files enhanced (what was preserved vs added)
 - `setup.sh` marked executable
+- Whether you tested in a temporary copy, and the result
 - Any commands that could not be verified from the source code
 
 ## Examples
@@ -241,6 +268,8 @@ Output: 5 files generated, setup.sh executable, "Using with Claude Code" section
 ## Rules
 
 - **Never** include internal references in generated files
+- **Never** create, change or delete `.env`, `.venv` or `node_modules` in the project directory, and
+  never run `setup.sh` there. Test in a temporary copy (Step 8)
 - **Always** verify every command you put in CLAUDE.md actually exists in the project
 - **Always** make `setup.sh` executable
 - **Always** include the "Using with Claude Code" section in README

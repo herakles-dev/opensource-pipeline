@@ -34,7 +34,7 @@ agents/opensource-packager.md       # Stage 3: Generate CLAUDE.md, setup.sh, REA
 ```
 
 ```bash
-(for t in tests/skills/*.test.js; do node "$t" || exit 1; done)   # Run the tests (Node 18+, bash, git)
+(for t in tests/skills/*.test.js; do node "$t" || exit 1; done)   # Run the tests (Node 18+, bash, git, rsync)
 ```
 
 ## Key Files
@@ -46,7 +46,7 @@ agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs
 agents/opensource-packager.md       Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
 setup.sh                           One-command installer
 .claude-plugin/plugin.json         Plugin manifest, for installing through a marketplace
-tests/skills/*.test.js             Run five of the shell blocks from the files above, and check the plugin manifest
+tests/skills/*.test.js             Run six of the shell blocks from the files above, and check the plugin manifest
 ```
 
 ## How It Works

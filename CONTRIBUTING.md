@@ -41,7 +41,7 @@ Each agent file has:
 - Keep agent instructions clear and actionable
 - Regex patterns should minimize false negatives (false positives are OK)
 - Test changes against real projects before submitting
-- Don't add runtime dependencies. The pipeline is pure markdown. The tests need Node 18 or later, bash and git
+- Don't add runtime dependencies. The pipeline is pure markdown. The tests need Node 18 or later, bash, git and rsync
 - If you change a shell block the tests cover (the README's Tests section lists them), run them. They extract those blocks from the markdown and run them as written
 
 ## Reporting Issues
