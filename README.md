@@ -109,6 +109,14 @@ The pattern scans only match text. A credential inside a spreadsheet, a PDF or a
 
 You can also just say "open source this project" or "make this public" in Claude Code.
 
+### Example prompts
+
+- `/opensource verify ~/code/my-api` scans a repo you already have and writes `SANITIZATION_REPORT.md` into it. It publishes nothing, so it is the easiest one to try first. A repo with more than one commit gets a FAIL even if no secrets turn up, because a release should be a single clean commit.
+- `/opensource package ~/code/my-api` writes `CLAUDE.md`, `setup.sh`, a license, a contributing guide and issue templates into that project, and writes or reworks its README. It asks for the license, GitHub owner and description first. It may run the `setup.sh` it wrote and start your app to test them. That testing could overwrite or delete `.env` and `.venv`, so use a copy if you need to keep either.
+- `/opensource fork my-project` runs the full pipeline on a copy in `~/opensource-staging/` and asks before it creates the public repo.
+
+If you installed it as a plugin, start the commands with `/opensource-pipeline:opensource` instead of `/opensource`.
+
 ## What Gets Detected
 
 ### Secrets (21 patterns)
@@ -140,6 +148,30 @@ You can also just say "open source this project" or "make this public" in Claude
 - Private keys (`.pem`, `.key`, `.p12`)
 - Credential files
 - Session state
+
+## Privacy
+
+I don't collect anything. There is no server, analytics or account behind this. It is a set of markdown instructions that Claude Code follows on your machine.
+
+**What leaves your machine**
+
+- The agents run inside Claude Code, so what they read goes to the model you use there, under that provider's terms. That includes your source files, a `.env` if there is one, and the git history the sanitizer checks. A secret in any of those can reach the model, with `verify` too. For Anthropic's models, see [Claude Code data usage](https://code.claude.com/docs/en/data-usage).
+- `gh api user` looks up your GitHub username if you don't give one.
+- `gh repo create --public --push` publishes the staged copy to the GitHub account or org you chose, after you say yes. The commit carries the name and email from your git config, and the scan does not check those.
+- If the packager tests the `setup.sh` it wrote, that script can download your project's dependencies from their package registry.
+
+**What stays on your machine**
+
+- The staged copy and its two reports, in `~/opensource-staging/`. `verify` and `package` write into the project you point them at.
+- `<project-dir>.UNREADABLE_FILES.txt`, next to the project directory, if some files could not be read as text.
+- For the history check, the sanitizer writes the repo's full git history to a temp file, and is told to delete it when done.
+- Claude Code's own session history, which can hold what the agents read.
+
+The staged copy, the reports and the file list stay there after a run. Delete them when you no longer need them.
+
+**What it runs**
+
+`rsync` to copy, `git` to commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
 
 ## Customization
 
@@ -228,6 +260,13 @@ The same pipeline lives in [affaan-m/ECC](https://github.com/affaan-m/ECC), wher
 - [haelyra](https://github.com/haelyra) followed up on the publish guard and made the filename quoting in the unreadable-files step portable.
 
 Their code is MIT licensed, and ECC's copyright line is kept in [LICENSE](LICENSE).
+
+## Support
+
+- Bugs, missed patterns and questions: [open an issue](https://github.com/herakles-dev/opensource-pipeline/issues).
+- Security or privacy concerns, or anything you don't want in public: hello@herakles.dev.
+
+Issues are public, so don't paste a real secret into one. Read through a report before you attach it. A sanitizer report can list file paths and the first characters of a secret, and a fork report can name your internal domains and paths.
 
 ## License
 

@@ -3,6 +3,8 @@
  * Checks that the plugin manifest and what the docs say about a plugin install agree:
  * the manifest parses and names the plugin, an icon sits beside it, the README carries the
  * install line, and the skill names the agents the way a plugin install registers them.
+ * Also checks that the README has its example prompts, Privacy and Support sections, and that
+ * Privacy names the `gh api` and `gh repo` calls in SKILL.md.
  *
  * Run with: node tests/skills/plugin-manifest.test.js
  */
@@ -62,6 +64,27 @@ test('README carries the marketplace install line and the plugin command name', 
   const readme = read('README.md');
   assert.ok(readme.includes(`/plugin install ${manifest.name} --marketplace herakles-dev/claude-plugins`));
   assert.ok(readme.includes(`/${manifest.name}:opensource fork`));
+});
+
+test('README has the privacy, support and example sections the plugin directory asks for', () => {
+  const readme = read('README.md');
+  const section = (heading) => {
+    const start = readme.indexOf(`\n${heading}\n`);
+    assert.ok(start !== -1, `README has no "${heading}" section`);
+    const body = readme.slice(start + heading.length + 2);
+    const end = body.search(/\n##+ /);
+    return end === -1 ? body : body.slice(0, end);
+  };
+  const examples = section('### Example prompts').match(/^- /gm) || [];
+  assert.ok(examples.length >= 3, `only ${examples.length} example prompts`);
+  const support = section('## Support');
+  assert.ok(support.includes(`${manifest.repository}/issues`));
+  assert.ok(support.includes('hello@herakles.dev'));
+  // Each `gh api` and `gh repo` call in SKILL.md has to be named in the privacy section.
+  const privacy = section('## Privacy');
+  const calls = new Set(read('skills/opensource/SKILL.md').match(/\bgh (?:api|repo) \w+/g));
+  assert.ok(calls.size > 0, 'found no gh calls in SKILL.md');
+  for (const call of calls) assert.ok(privacy.includes(call), `Privacy does not mention "${call}"`);
 });
 
 console.log(`\nPassed: ${passed}`);
