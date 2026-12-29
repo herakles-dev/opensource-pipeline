@@ -33,6 +33,10 @@ agents/opensource-packager.md       # Stage 3: Generate CLAUDE.md, setup.sh, REA
 /opensource package PROJECT         # Run packager only
 ```
 
+```bash
+(for t in tests/skills/*.test.js; do node "$t" || exit 1; done)   # Run the tests (Node 18+, bash, git)
+```
+
 ## Key Files
 
 ```
@@ -41,6 +45,7 @@ agents/opensource-forker.md         Copies project, strips secrets, generates .e
 agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs (21 patterns)
 agents/opensource-packager.md       Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
 setup.sh                           One-command installer
+tests/skills/*.test.js             Extract five of the shell blocks from the files above and run them
 ```
 
 ## How It Works
@@ -48,7 +53,8 @@ setup.sh                           One-command installer
 1. **Forker** copies the project, strips secrets (API keys, tokens, passwords), replaces internal references (domains, paths, IPs) with placeholders, generates `.env.example`
 2. **Sanitizer** independently audits the fork — 7 scan categories, 21 regex patterns, PASS/FAIL verdict
 3. **Packager** generates professional open-source packaging — CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING, issue templates
-4. User reviews, approves, and publishes to GitHub
+4. What changes after the fork is amended into the forker's one commit (files the project's `.gitignore` ignores stay out), and the sanitizer runs again on it
+5. User reviews and approves; the publish step refuses anything but the commit the sanitizer scanned
 
 ## Customization
 

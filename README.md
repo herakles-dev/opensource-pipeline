@@ -70,6 +70,23 @@ claude
 
 **Stage 3: Package** — Analyzes the project stack and generates professional open-source packaging: `CLAUDE.md` (so Claude Code users can be productive immediately), `setup.sh` (one-command bootstrap), `README.md`, `LICENSE`, `CONTRIBUTING.md`, and GitHub issue templates.
 
+### One commit, and only the one that was scanned
+
+The publish step runs `gh repo create --push`, which sends commits, not the working tree. So the pipeline keeps a single commit:
+
+- What changes after the fork (a secret the sanitizer caught and you fixed, the packager's files) is amended into the forker's commit. An amend leaves a removed secret out of history. A second commit on top would publish it.
+- After packaging it checks that the generated files are in that commit. A project `.gitignore` that ignores `CLAUDE.md` or `.env*` would otherwise leave them out without a word.
+- The sanitizer runs again after packaging, against what will be published.
+- The push is refused unless the tree is clean, there is exactly one commit, and HEAD is the commit the sanitizer scanned.
+
+The pipeline keeps `FORK_REPORT.md` and `SANITIZATION_REPORT.md` out of that commit, and the push is refused if either is in it.
+
+One limit: the guard compares commits, and the scans read the working tree. If a `.gitattributes` rule makes git store a file in a different encoding from the one on disk (`working-tree-encoding`), the scans read one form and the push sends the other. The sanitizer's git-history check reads the committed form, unless a `-diff` or `binary` attribute on the same file hides it from that check too.
+
+### Files the scan cannot read
+
+The pattern scans only match text. A credential inside a spreadsheet, a PDF or an archive can be invisible to them. The sanitizer counts the files that do not read as text, reports a tally by type, and writes the paths to `<staging-dir>.UNREADABLE_FILES.txt` beside the staging directory. The full pipeline stops until you confirm you have opened them. One logo or font is enough to trigger it, so expect to be asked.
+
 ## Commands
 
 | Command | What It Does |
@@ -151,12 +168,14 @@ opensource-pipeline/
     opensource-forker.md                 # Stage 1: Fork & strip
     opensource-sanitizer.md              # Stage 2: Audit
     opensource-packager.md               # Stage 3: Package
+  tests/skills/                          # Run five of the shell blocks against throwaway directories
   examples/
     sample-fork-report.md               # Example forker output
     sample-sanitization-report.md        # Example sanitizer output
   .github/ISSUE_TEMPLATE/
     bug_report.md
     feature_request.md
+  .github/workflows/test.yml             # Runs the tests on Linux and macOS
 ```
 
 ## Using with Claude Code
@@ -166,6 +185,38 @@ This project includes a `CLAUDE.md` file that gives Claude Code full context. Ju
 ```bash
 claude    # Start Claude Code — it reads CLAUDE.md automatically
 ```
+
+## Upgrading
+
+Earlier versions could publish a commit the sanitizer had not scanned. The packaging files would be left out of it, and a secret fixed after the sanitizer flagged it could still be pushed. `setup.sh` copies files into `~/.claude/`, so an old install keeps the old behavior until you update it:
+
+```bash
+git pull
+./setup.sh
+```
+
+This overwrites the installed skill and agent files, so copy out any patterns you added to them first.
+
+If `~/.claude/skills/opensource/SKILL.md` has no "Step 5b", it is the old version. If you published a repo with it after fixing something the sanitizer flagged, look for that value in the repo's history and rotate it if it is there.
+
+## Tests
+
+The test files extract five of the shell blocks (the forker's commit, the fold-in, the generated-files check, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested.
+
+```bash
+(for t in tests/skills/*.test.js; do node "$t" || exit 1; done)
+```
+
+They need Node 18 or later, `bash` and `git`. The workflow in `.github/workflows/test.yml` runs them on Linux and macOS.
+
+## Credits
+
+The same pipeline lives in [affaan-m/ECC](https://github.com/affaan-m/ECC), where it merged as [#1036](https://github.com/affaan-m/ECC/pull/1036) and [#2966](https://github.com/affaan-m/ECC/pull/2966). Two of the fixes here came from other people in that repo:
+
+- Wen ([jwcastillo](https://github.com/jwcastillo)) found that the pipeline published a commit the sanitizer had not scanned, and fixed it in [ECC #3578](https://github.com/affaan-m/ECC/pull/3578), which landed through [#3654](https://github.com/affaan-m/ECC/pull/3654). That covers amending later changes into the one commit, the second scan after packaging, the publish guard, keeping the reports out of the commit, and running the full patterns over the git history. The tests for the fold-in and the publish guard came with it.
+- [haelyra](https://github.com/haelyra) followed up on the publish guard and made the filename quoting in the unreadable-files step portable.
+
+Their code is MIT licensed, and ECC's copyright line is kept in [LICENSE](LICENSE).
 
 ## License
 

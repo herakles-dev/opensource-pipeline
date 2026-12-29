@@ -8,9 +8,10 @@ Thanks for wanting to help make open-sourcing easier for everyone!
 2. Run `./setup.sh` to install the skill and agents locally
 3. Create a branch: `git checkout -b feature/your-feature`
 4. Make your changes
-5. Test by running `/opensource fork` on a test project in Claude Code
-6. Commit and push
-7. Open a Pull Request
+5. Run the tests: `(for t in tests/skills/*.test.js; do node "$t" || exit 1; done)`
+6. Test by running `/opensource fork` on a test project in Claude Code
+7. Commit and push
+8. Open a Pull Request
 
 ## What to Contribute
 
@@ -40,7 +41,8 @@ Each agent file has:
 - Keep agent instructions clear and actionable
 - Regex patterns should minimize false negatives (false positives are OK)
 - Test changes against real projects before submitting
-- Don't add dependencies — this is pure markdown, no runtime required
+- Don't add runtime dependencies. The pipeline is pure markdown. The tests need Node 18 or later, bash and git
+- If you change a shell block the tests cover (the README's Tests section lists them), run them. They extract those blocks from the markdown and run them as written
 
 ## Reporting Issues
 
