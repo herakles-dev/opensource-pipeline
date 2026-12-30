@@ -146,6 +146,8 @@ The staged copy, the reports and the file list stay there after a run, unless yo
 
 **What it runs**
 
+The plugin contains no scripts, hooks or MCP servers. Its instructions have Claude Code run commands on your machine:
+
 `cp` and `rsync` to copy, `git` to list, commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app in a temporary copy, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
 
 ## Earlier Versions
