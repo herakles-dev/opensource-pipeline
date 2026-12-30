@@ -14,7 +14,7 @@ This pipeline automates the boring, error-prone parts:
 - **Sanitizer agent** independently audits the fork (secrets, PII, internal refs, dangerous files, git history)
 - **Packager agent** generates `CLAUDE.md`, `setup.sh`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, and GitHub issue templates
 
-The sanitizer is paranoid by design — false positives are acceptable, false negatives are not.
+The sanitizer would rather raise a false alarm than miss something. It can still miss things, so look through the files before you publish.
 
 ## Quick Start
 
@@ -252,7 +252,7 @@ They need Node 18 or later, `bash`, `git` and `rsync`. The workflow in `.github/
 
 ## Credits
 
-The same pipeline lives in [affaan-m/ECC](https://github.com/affaan-m/ECC), where it merged as [#1036](https://github.com/affaan-m/ECC/pull/1036) and [#2966](https://github.com/affaan-m/ECC/pull/2966). Two of the fixes here came from other people in that repo:
+This pipeline was first merged into [affaan-m/ECC](https://github.com/affaan-m/ECC), as [#1036](https://github.com/affaan-m/ECC/pull/1036) and [#2966](https://github.com/affaan-m/ECC/pull/2966). Two of the fixes here came from other people in that repo:
 
 - Wen ([jwcastillo](https://github.com/jwcastillo)) found that the pipeline published a commit the sanitizer had not scanned, and fixed it in [ECC #3578](https://github.com/affaan-m/ECC/pull/3578), which landed through [#3654](https://github.com/affaan-m/ECC/pull/3654). That covers amending later changes into the one commit, the second scan after packaging, the publish guard, keeping the reports out of the commit, and running the full patterns over the git history. The tests for the fold-in and the publish guard came with it.
 - [haelyra](https://github.com/haelyra) followed up on the publish guard and made the filename quoting in the unreadable-files step portable.
