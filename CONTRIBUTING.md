@@ -15,7 +15,7 @@ Thanks for wanting to help make open-sourcing easier for everyone!
 
 ## What to Contribute
 
-- **New detection patterns** — Found a secret pattern the sanitizer misses? Add it to `agents/opensource-sanitizer.md`
+- **New detection patterns** — Found a secret pattern the sanitizer misses? Add it to `agents/opensource-sanitizer.md` and `agents/opensource-forker.md` (a test keeps the two lists the same), with an example in `tests/skills/opensource-pipeline-patterns.test.js`
 - **Forker improvements** — Better reference replacement, new file types to strip
 - **Packager templates** — Improve the generated CLAUDE.md, setup.sh, or README templates
 - **Bug fixes** — Something not working right? Fix it and let us know
@@ -49,7 +49,7 @@ Each agent file has:
 - Use GitHub Issues
 - Include what you were trying to open-source (tech stack, size)
 - Include what went wrong (missed secret, bad replacement, etc.)
-- Include the sanitizer report if available
+- Include the sanitizer report if available. Read it first: issues are public, and it can list file paths
 
 ## Using Claude Code
 

@@ -11,7 +11,7 @@ Open-sourcing a project is scary. Did you catch every API key? Every hardcoded p
 This pipeline automates the boring, error-prone parts:
 
 - **Forker agent** strips secrets, replaces internal references, generates `.env.example`
-- **Sanitizer agent** independently audits the fork with 21 detection patterns (secrets, PII, internal refs, dangerous files, git history)
+- **Sanitizer agent** independently audits the fork (secrets, PII, internal refs, dangerous files, git history)
 - **Packager agent** generates `CLAUDE.md`, `setup.sh`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, and GitHub issue templates
 
 The sanitizer is paranoid by design — false positives are acceptable, false negatives are not.
@@ -24,14 +24,14 @@ cd opensource-pipeline
 ./setup.sh
 ```
 
-That's it. The installer copies the skill and agents into your `~/.claude/` directory.
+That's it. The installer copies the skill and agents into your `~/.claude/` directory, or into `CLAUDE_CONFIG_DIR` if you set it. To uninstall, delete `skills/opensource/` and the three `agents/opensource-*.md` files there.
 
 Then open Claude Code in any project:
 
 ```bash
 cd ~/my-private-project
 claude
-# Say: /opensource fork my-project
+# Say: /opensource fork .
 ```
 
 ### Or install it as a plugin
@@ -46,10 +46,10 @@ Installed this way, the command is `/opensource-pipeline:opensource fork my-proj
 
 ## Prerequisites
 
-- [Claude Code](https://claude.ai/code) (the CLI: `npm install -g @anthropic-ai/claude-code`)
+- [Claude Code](https://claude.ai/code) (the CLI: `npm install -g @anthropic-ai/claude-code`). It needs a local shell, `git` and `gh`, so it does not work in Claude chat
 - `git`
 - `gh` (GitHub CLI) — for publishing repos
-- `rsync` — for copying files
+- `rsync` — for the packager's test copy
 
 ## How It Works
 
@@ -74,9 +74,9 @@ Installed this way, the command is `/opensource-pipeline:opensource fork my-proj
 
 ### Pipeline Stages
 
-**Stage 1: Fork** — Copies the project (excluding `.git`, `node_modules`, etc.), scans for secrets using regex patterns (API keys, AWS creds, JWT tokens, private keys, DB connection strings, OAuth secrets), replaces internal references (domains, paths, IPs, usernames) with configurable placeholders, and generates `.env.example`.
+**Stage 1: Fork** — Copies the files git tracks, as they are in your directory now, and lists the untracked files it left out (not the ones git ignores). If the project is not a git repository it asks first, then copies everything in the directory. It leaves out `.env` files, `.claude/`, `secrets/` and `.secrets/`, and tells you. You can ask for a file to be added back, but not a `.env`. It scans for secrets using regex patterns (API keys, AWS creds, JWT tokens, private keys, DB connection strings, OAuth secrets), replaces internal references (domains, paths, IPs, usernames) with configurable placeholders, and generates `.env.example`.
 
-**Stage 2: Sanitize** — Independent read-only audit. Scans 7 categories: secrets, PII, internal references, dangerous files, configuration completeness, git history, and unreadable (binary) files. Produces a PASS/FAIL/WARN verdict. A single critical finding blocks release.
+**Stage 2: Sanitize** — Independent read-only audit. Scans 7 categories: secrets, PII, internal references, dangerous files, configuration completeness, git history, and unreadable (binary) files. Produces a PASS/FAIL/WARN verdict. A single critical finding blocks release until it is fixed, or until you accept that one finding as a false alarm.
 
 **Stage 3: Package** — Analyzes the project stack and generates professional open-source packaging: `CLAUDE.md` (so Claude Code users can be productive immediately), `setup.sh` (one-command bootstrap), `README.md`, `LICENSE`, `CONTRIBUTING.md`, and GitHub issue templates.
 
@@ -95,7 +95,7 @@ One limit: the guard compares commits, and the scans read the working tree. If a
 
 ### Files the scan cannot read
 
-The pattern scans only match text. A credential inside a spreadsheet, a PDF or an archive can be invisible to them. The sanitizer counts the files that do not read as text, reports a tally by type, and writes the paths to `<staging-dir>.UNREADABLE_FILES.txt` beside the staging directory. The full pipeline stops until you confirm you have opened them. One logo or font is enough to trigger it, so expect to be asked.
+The pattern scans only match text. A credential inside a spreadsheet, a PDF or an archive can be invisible to them. The sanitizer counts the files that do not read as text, reports a tally by type, and writes the paths to `<staging-dir>.UNREADABLE_FILES.txt` beside the staging directory. The full pipeline stops until you confirm you have opened them. One logo or font is enough to trigger it, so expect to be asked. If a permission check refuses the scan, the count is reported as unknown and the pipeline stops there too.
 
 ## Commands
 
@@ -112,36 +112,31 @@ You can also just say "open source this project" or "make this public" in Claude
 ### Example prompts
 
 - `/opensource verify ~/code/my-api` scans a repo you already have and writes `SANITIZATION_REPORT.md` into it. It publishes nothing, so it is the easiest one to try first. A repo with more than one commit gets a FAIL even if no secrets turn up, because a release should be a single clean commit.
-- `/opensource package ~/code/my-api` writes `CLAUDE.md`, `setup.sh`, a license, a contributing guide and issue templates into that project, and writes or reworks its README. It asks for the license, GitHub owner and description first. It may run the `setup.sh` it wrote and start your app to test them. It is told to do that in a temporary copy and leave your `.env` alone.
-- `/opensource fork my-project` runs the full pipeline on a copy in `~/opensource-staging/` and asks before it creates the public repo.
+- `/opensource package ~/code/my-api` writes `CLAUDE.md`, `setup.sh`, a license, a contributing guide and issue templates into that project, and adds to the README. It keeps files that already exist. It asks for the license, GitHub owner and description first. It may run the `setup.sh` it wrote and start your app to test them. It is told to do that in a temporary copy and leave your `.env` alone.
+- `/opensource fork my-project` runs the full pipeline on a copy in `~/opensource-staging/` and asks before it creates the public repo. It stops if a copy with that name is already there.
 
 If you installed it as a plugin, start the commands with `/opensource-pipeline:opensource` instead of `/opensource`.
 
 ## What Gets Detected
 
-### Secrets (21 patterns)
-- API keys, tokens, passwords (generic patterns)
-- AWS credentials (`AKIA*`, `aws_secret_access_key`)
-- Database connection strings (postgres, mysql, mongodb, redis)
-- JWT tokens (`eyJ*`)
-- Private keys (RSA, EC, DSA, OPENSSH)
-- GitHub tokens (`ghp_*`, `ghs_*`, `github_pat_*`)
-- Google OAuth (`GOCSPX-*`)
-- Slack webhooks, SendGrid keys, Mailgun keys
-- High-entropy strings in config files
+The patterns are in `agents/opensource-sanitizer.md`. They cover:
+
+### Secrets
+- Common ways of giving a password, token, API key or secret a literal value. It usually fails if the value has a letter and a digit in it, and most others are a warning. Some spellings are missed, such as XML tags and command-line flags
+- URLs with a username and password in them: Postgres, MySQL, MongoDB, Redis, AMQP and `https://`
+- Private keys, JWT tokens and `Authorization: Bearer` values
+- Key formats of AWS, GitHub, GitLab, Google, OpenAI, Anthropic, Stripe (live keys), Slack, Telegram, Discord, npm, PyPI, Hugging Face, DigitalOcean, Azure storage, SendGrid and Mailgun
 
 ### PII
-- Personal email addresses (gmail, yahoo, etc.)
-- Phone numbers
+- Personal email addresses at the common free providers (gmail, yahoo, etc.)
 - Private IP addresses (192.168.x.x, 10.x.x.x, 172.16-31.x.x)
-- SSH connection strings
+- SSH connection strings with an IP address
 
 ### Internal References
-- Custom domains
-- Absolute home directory paths
-- Secret file paths
-- Docker network names
-- Internal service references
+- Home directory paths on Linux, macOS and Windows
+- References to a `.secrets/` directory
+
+No pattern finds phone numbers, addresses at your own domain, internal domain names or a secret in a format not listed here. The agents may notice them while reading, but don't count on it. Look through the file list and the files before you say yes.
 
 ### Dangerous Files
 - `.env` files (all variants)
@@ -156,23 +151,23 @@ I don't collect anything. There is no server, analytics or account behind this. 
 **What leaves your machine**
 
 - The agents run inside Claude Code, so what they read goes to the model you use there, under that provider's terms. That includes your source files, a `.env` if there is one, and the git history the sanitizer checks. A secret in any of those can reach the model, with `verify` too. For Anthropic's models, see [Claude Code data usage](https://code.claude.com/docs/en/data-usage).
-- `gh api user` looks up your GitHub username if you don't give one.
-- `gh repo create --public --push` publishes the staged copy to the GitHub account or org you chose, after you say yes. The commit carries the name and email from your git config, and the scan does not check those.
-- If the packager tests the `setup.sh` it wrote, that script can download your project's dependencies from their package registry.
+- `gh api user` looks up your GitHub username if you don't give one. This happens before anything is published.
+- `gh repo create --public --push` publishes the staged copy to the GitHub account or org you chose, after you say yes. The commit carries the name and email from your git config. The scan does not check those, but you are shown them before you say yes.
+- If the packager tests the `setup.sh` it wrote, that script can download your project's dependencies from their package registry. If it starts your app, the app can use the network the way it normally does.
 
 **What stays on your machine**
 
-- The staged copy and its two reports, in `~/opensource-staging/`. `verify` and `package` write into the project you point them at.
+- The staged copy and its two reports, in `~/opensource-staging/`. `verify` and `package` write into the project you point them at, and `verify` replaces a `SANITIZATION_REPORT.md` left there by an earlier run.
 - `<project-dir>.UNREADABLE_FILES.txt`, next to the project directory, if some files could not be read as text.
 - For the history check, the sanitizer writes the repo's full git history to a temp file, and is told to delete it when done.
 - If the packager tests its work, a temporary copy of the project without your `.env` files. Other files, including any that hold secrets, can end up in that copy. It is told to delete the copy when done.
 - Claude Code's own session history, which can hold what the agents read.
 
-The staged copy, the reports and the file list stay there after a run. Delete them when you no longer need them.
+The staged copy, the reports and the file list stay there after a run, unless you abort it. Delete them when you no longer need them.
 
 **What it runs**
 
-`rsync` to copy, `git` to commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app in a temporary copy, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
+`cp` and `rsync` to copy, `git` to list, commit and check history, `gh` for the two GitHub steps, and standard shell tools such as `find`, `grep` and `file` to scan. The packager may also run the `setup.sh` it wrote and start your app in a temporary copy, to check that both work. The agents have shell access through Claude Code, so your permission settings there apply.
 
 ## Customization
 
@@ -212,7 +207,7 @@ opensource-pipeline/
     opensource-forker.md                 # Stage 1: Fork & strip
     opensource-sanitizer.md              # Stage 2: Audit
     opensource-packager.md               # Stage 3: Package
-  tests/skills/                          # Run six of the shell blocks against throwaway directories, and check the manifest
+  tests/skills/                          # Run the main shell blocks against throwaway directories, and check the patterns and the manifest
   examples/
     sample-fork-report.md               # Example forker output
     sample-sanitization-report.md        # Example sanitizer output
@@ -241,11 +236,13 @@ git pull
 
 This overwrites the installed skill and agent files, so copy out any patterns you added to them first. If you installed it as a plugin, update it with `claude plugin update opensource-pipeline@herakles-plugins` instead.
 
-If `~/.claude/skills/opensource/SKILL.md` has no "Step 5b", it is the old version. If you published a repo with it after fixing something the sanitizer flagged, look for that value in the repo's history and rotate it if it is there.
+If `~/.claude/skills/opensource/SKILL.md` does not contain the words "accepted by name", it is an old version. If you published a repo with it after fixing something the sanitizer flagged, look for that value in the repo's history and rotate it if it is there.
+
+Earlier versions also copied the whole project directory, so a draft or an export you never committed could be published, and they could mix two projects with the same name. If you published a repo with one, look through its file list.
 
 ## Tests
 
-Four of the test files extract six of the shell blocks (the forker's commit, the fold-in, the generated-files check, the packager's test copy, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested. A fifth test file checks the plugin manifest against what the docs say.
+Four of the test files extract the shell blocks that matter most (the forker's copy and commit, the staging check, the fold-in, the generated-files check, the packager's test copy, the publish guard and the unreadable-files scan) and run them against throwaway directories, with `gh` stubbed so nothing is published. The other blocks are not tested. A fifth runs the secret patterns against made-up secrets and ordinary code. A sixth checks the plugin manifest against what the docs say.
 
 ```bash
 (for t in tests/skills/*.test.js; do node "$t" || exit 1; done)

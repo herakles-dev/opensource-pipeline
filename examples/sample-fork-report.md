@@ -26,6 +26,11 @@
 - `192.168.1.50` -> `your-server-ip` (3 occurrences in 2 files)
 - `mycompany-net` -> `app-network` (2 occurrences in docker-compose.yml)
 
+## Not Published
+- Left out by the copy: `.env`, `.env.production`
+- Untracked, not copied: `notes/launch-draft.md`
+- Copied, but kept out of the commit by a .gitignore rule: none
+
 ## Warnings
 - [ ] docker-compose.yml had internal network references — replaced with generic names
 - [ ] nginx.conf had SSL cert paths — replaced with placeholders

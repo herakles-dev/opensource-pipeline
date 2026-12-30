@@ -42,17 +42,17 @@ agents/opensource-packager.md       # Stage 3: Generate CLAUDE.md, setup.sh, REA
 ```
 skills/opensource/SKILL.md          Main skill — the entry point (routes to agents)
 agents/opensource-forker.md         Copies project, strips secrets, generates .env.example
-agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs (21 patterns)
+agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs
 agents/opensource-packager.md       Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
 setup.sh                           One-command installer
 .claude-plugin/plugin.json         Plugin manifest, for installing through a marketplace
-tests/skills/*.test.js             Run six of the shell blocks from the files above, and check the plugin manifest
+tests/skills/*.test.js             Run the main shell blocks from the files above, and check the patterns and the plugin manifest
 ```
 
 ## How It Works
 
-1. **Forker** copies the project, strips secrets (API keys, tokens, passwords), replaces internal references (domains, paths, IPs) with placeholders, generates `.env.example`
-2. **Sanitizer** independently audits the fork — 7 scan categories, 21 regex patterns, PASS/FAIL verdict
+1. **Forker** copies the files git tracks, strips secrets (API keys, tokens, passwords), replaces internal references (domains, paths, IPs) with placeholders, generates `.env.example`
+2. **Sanitizer** independently audits the fork — 7 scan categories, PASS/FAIL verdict
 3. **Packager** generates professional open-source packaging — CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING, issue templates
 4. What changes after the fork is amended into the forker's one commit (files the project's `.gitignore` ignores stay out), and the sanitizer runs again on it
 5. User reviews and approves; the publish step refuses anything but the commit the sanitizer scanned

@@ -60,10 +60,10 @@ function withStaging(fn, { committedReport = false } = {}) {
     git(staging, 'add', '-A');
     git(staging, 'commit', '-q', '-m', 'init');
     const scanned = git(staging, 'rev-parse', 'HEAD');
-    const publish = () => {
+    const publish = ({ scanned: at = scanned } = {}) => {
       const script = publishBlock()
         .replaceAll('{STAGING_PATH}', staging)
-        .replaceAll('{SCANNED_COMMIT}', scanned);
+        .replaceAll('{SCANNED_COMMIT}', at);
       const r = spawnSync('bash', ['-c', script], {
         encoding: 'utf8',
         env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}` },
@@ -113,6 +113,29 @@ function runTests() {
       assert.notStrictEqual(r.status, 0);
       assert.ok(!r.published, 'gh repo create ran with a tracked report');
     }, { committedReport: true });
+  })) passed++; else failed++;
+
+  if (test('refuses to publish when there is a second commit, even if it is the scanned one', () => {
+    withStaging(({ staging, publish }) => {
+      fs.writeFileSync(path.join(staging, 'README.md'), 'clean again\n');
+      git(staging, 'commit', '-q', '-a', '-m', 'second');
+      const r = publish({ scanned: git(staging, 'rev-parse', 'HEAD') });
+      assert.notStrictEqual(r.status, 0);
+      assert.ok(!r.published, 'gh repo create ran with two commits');
+    });
+  })) passed++; else failed++;
+
+  if (test('the publish block changes no commit', () => {
+    assert.ok(!/git (commit|add|rm|reset|rebase|checkout)\b/.test(publishBlock()), 'the scanned commit could change after the guard');
+  })) passed++; else failed++;
+
+  if (test('refuses to publish with an untracked file in the tree', () => {
+    withStaging(({ staging, publish }) => {
+      fs.writeFileSync(path.join(staging, 'late.txt'), 'added after the scan\n');
+      const r = publish();
+      assert.notStrictEqual(r.status, 0);
+      assert.ok(!r.published, 'gh repo create ran with an untracked file');
+    });
   })) passed++; else failed++;
 
   console.log(`\nPassed: ${passed}`);

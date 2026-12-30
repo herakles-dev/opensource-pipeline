@@ -57,11 +57,13 @@ function extractStep7() {
   const md = fs.readFileSync(agentPath, 'utf8');
   const afterHeading = md.split('### Step 7')[1];
   assert.ok(afterHeading, 'agent file is missing the "### Step 7" heading');
-  const m = afterHeading.match(/```bash\n([\s\S]*?)\n```/);
-  assert.ok(m, 'could not find the Step 7 ```bash block');
-  return m[1];
+  // Two blocks: one clears the list of an earlier run, the next is the scan itself.
+  const blocks = [...afterHeading.matchAll(/```bash\n([\s\S]*?)\n```/g)].map((m) => m[1]);
+  assert.ok(blocks.length >= 2, 'could not find both Step 7 ```bash blocks');
+  assert.ok(blocks[1].includes('step7_walk()'), 'the second Step 7 block is not the scan');
+  return blocks;
 }
-const STEP7 = extractStep7();
+const [CLEAR, STEP7] = extractStep7();
 
 // --- Temp dir management --------------------------------------------------------------------------
 const tempDirs = [];
@@ -258,8 +260,10 @@ run('control-byte file keeps its label when file(1) fails, and takes the mime ty
   write(root, 'a.dat', 'text\x01more\n');
   let r = scan(root, fileShim('', 1));
   assert.strictEqual(labelOf(r, 'a.dat'), 'contains NUL or control bytes (not plain text)');
+  fs.rmSync(manifestOf(root), { force: true });
   r = scan(root, fileShim('image/png; charset=binary', 0));
   assert.strictEqual(labelOf(r, 'a.dat'), 'image/png');
+  fs.rmSync(manifestOf(root), { force: true });
   r = scan(root, fileShim('text/plain; charset=us-ascii', 0));
   assert.strictEqual(labelOf(r, 'a.dat'), 'contains NUL or control bytes (not plain text)');
 });
@@ -580,23 +584,25 @@ run('a one-byte text file passes even when file(1) calls it binary; a one-byte N
 });
 
 // 13. Stale manifest --------------------------------------------------------------------------------
-run('a stale manifest from an earlier run is removed by a clean run', () => {
+run('the clear-out block removes the list of an earlier run', () => {
   const root = makeTemp('san-stale-');
   fs.writeFileSync(manifestOf(root), 'stale-entry\told reason\n');
-  write(root, 'plain.txt', 'hello\n');
-  const r = scan(root, makeBin());
-  assert.strictEqual(r.stdout, 'Unreadable count: 0\n');
-  assert.ok(!fs.existsSync(manifestOf(root)), 'stale manifest survived a clean run');
+  const res = spawnSync('sh', ['-c', CLEAR.replaceAll('PROJECT_DIR', root)], { encoding: 'utf8' });
+  assert.strictEqual(res.status, 0, res.stderr);
+  assert.ok(!fs.existsSync(manifestOf(root)), 'stale manifest survived');
 });
 
-run('a stale manifest does not leak its lines into a run that lists files', () => {
+run('a list from an earlier run gives an unknown count and is not added to', () => {
   const root = makeTemp('san-stale2-');
   fs.writeFileSync(manifestOf(root), 'stale-entry\told reason\n');
   write(root, 'book.docx', SIG.pk03);
   const r = scan(root, makeBin());
-  assert.strictEqual(r.count, '1');
-  assert.strictEqual(r.records.length, 1);
-  assert.ok(!fs.readFileSync(manifestOf(root), 'latin1').includes('stale-entry'));
+  assert.ok(/^unknown \(1 listed, 1 scan problems\)$/.test(r.count), r.count);
+  assert.strictEqual(fs.readFileSync(manifestOf(root), 'latin1'), 'stale-entry\told reason\n');
+});
+
+run('the scan block deletes nothing, so a permission check has no reason to refuse it', () => {
+  assert.ok(!/\brm\b/.test(STEP7), 'rm is back in the scan block');
 });
 
 // 14. Last line, tally -----------------------------------------------------------------------------

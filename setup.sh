@@ -7,7 +7,7 @@ set -euo pipefail
 # Resolve script directory so this works from any CWD
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-CLAUDE_DIR="${CLAUDE_DIR:-$HOME/.claude}"
+CLAUDE_DIR="${CLAUDE_DIR:-${CLAUDE_CONFIG_DIR:-$HOME/.claude}}"
 SKILL_DIR="$CLAUDE_DIR/skills/opensource"
 AGENT_DIR="$CLAUDE_DIR/agents"
 STAGING_DIR="$HOME/opensource-staging"
@@ -29,7 +29,7 @@ if ! command -v git >/dev/null 2>&1; then
 fi
 
 if ! command -v rsync >/dev/null 2>&1; then
-  echo "Warning: rsync not found. The forker agent needs it to copy projects."
+  echo "Warning: rsync not found. The packager agent needs it to test what it generates."
   echo "  Install: sudo apt install rsync  (or: brew install rsync)"
   echo ""
 fi
