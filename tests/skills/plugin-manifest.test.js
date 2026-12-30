@@ -45,6 +45,13 @@ test('manifest has a name and a description, and no version', () => {
   assert.ok(manifest.description && manifest.description.length > 20);
 });
 
+test('the listing links are set, so the directory does not guess them from the README', () => {
+  for (const key of ['documentationUrl', 'privacyPolicyUrl', 'supportUrl', 'termsOfServiceUrl']) {
+    assert.ok(String(manifest[key]).startsWith(`${manifest.repository}/`), `${key} is missing or points somewhere else`);
+  }
+  assert.ok(manifest.privacyPolicyUrl.endsWith('/plugin/README.md#privacy'));
+});
+
 test('an icon sits beside the manifest', () => {
   const icon = path.join(ROOT, '.claude-plugin', 'icon.png');
   assert.ok(fs.existsSync(icon), 'no .claude-plugin/icon.png');

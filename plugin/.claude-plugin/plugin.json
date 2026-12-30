@@ -1,5 +1,6 @@
 {
   "name": "opensource-pipeline",
+  "displayName": "Open-Source Pipeline",
   "description": "Takes a private project to a public GitHub repo in three stages: a forker strips secrets, a sanitizer audits the copy, and a packager writes the docs. The publish step waits for your approval and refuses anything but the commit the sanitizer scanned.",
   "author": {
     "name": "herakles-dev",
@@ -7,6 +8,10 @@
   },
   "homepage": "https://github.com/herakles-dev/opensource-pipeline",
   "repository": "https://github.com/herakles-dev/opensource-pipeline",
+  "documentationUrl": "https://github.com/herakles-dev/opensource-pipeline/blob/main/plugin/README.md",
+  "privacyPolicyUrl": "https://github.com/herakles-dev/opensource-pipeline/blob/main/plugin/README.md#privacy",
+  "supportUrl": "https://github.com/herakles-dev/opensource-pipeline/issues",
+  "termsOfServiceUrl": "https://github.com/herakles-dev/opensource-pipeline/blob/main/LICENSE",
   "license": "MIT",
   "keywords": [
     "open-source",
