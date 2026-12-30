@@ -16,7 +16,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..', 'plugin');
 const NAME = 'pre-existing reports stay out of the published fork commit';
 
 function bashBlock(file, after) {

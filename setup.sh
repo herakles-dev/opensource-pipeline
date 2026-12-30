@@ -48,13 +48,13 @@ mkdir -p "$STAGING_DIR"
 
 # Install skill
 echo "Installing skill -> $SKILL_DIR/SKILL.md"
-cp "$SCRIPT_DIR/skills/opensource/SKILL.md" "$SKILL_DIR/SKILL.md"
+cp "$SCRIPT_DIR/plugin/skills/opensource/SKILL.md" "$SKILL_DIR/SKILL.md"
 
 # Install agents
 echo "Installing agents -> $AGENT_DIR/"
-cp "$SCRIPT_DIR/agents/opensource-forker.md" "$AGENT_DIR/opensource-forker.md"
-cp "$SCRIPT_DIR/agents/opensource-sanitizer.md" "$AGENT_DIR/opensource-sanitizer.md"
-cp "$SCRIPT_DIR/agents/opensource-packager.md" "$AGENT_DIR/opensource-packager.md"
+cp "$SCRIPT_DIR/plugin/agents/opensource-forker.md" "$AGENT_DIR/opensource-forker.md"
+cp "$SCRIPT_DIR/plugin/agents/opensource-sanitizer.md" "$AGENT_DIR/opensource-sanitizer.md"
+cp "$SCRIPT_DIR/plugin/agents/opensource-packager.md" "$AGENT_DIR/opensource-packager.md"
 
 echo ""
 echo "=== Setup complete! ==="

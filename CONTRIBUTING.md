@@ -15,7 +15,7 @@ Thanks for wanting to help make open-sourcing easier for everyone!
 
 ## What to Contribute
 
-- **New detection patterns** — Found a secret pattern the sanitizer misses? Add it to `agents/opensource-sanitizer.md` and `agents/opensource-forker.md` (a test keeps the two lists the same), with an example in `tests/skills/opensource-pipeline-patterns.test.js`
+- **New detection patterns** — Found a secret pattern the sanitizer misses? Add it to `plugin/agents/opensource-sanitizer.md` and `plugin/agents/opensource-forker.md` (a test keeps the two lists the same), with an example in `tests/skills/opensource-pipeline-patterns.test.js`
 - **Forker improvements** — Better reference replacement, new file types to strip
 - **Packager templates** — Improve the generated CLAUDE.md, setup.sh, or README templates
 - **Bug fixes** — Something not working right? Fix it and let us know
@@ -26,10 +26,10 @@ Thanks for wanting to help make open-sourcing easier for everyone!
 The pipeline is 3 agent definitions and 1 skill, all markdown with YAML frontmatter:
 
 ```
-skills/opensource/SKILL.md     # Orchestrator (routes commands to agents)
-agents/opensource-forker.md    # Stage 1: Fork & strip secrets
-agents/opensource-sanitizer.md # Stage 2: Independent audit
-agents/opensource-packager.md  # Stage 3: Generate docs
+plugin/skills/opensource/SKILL.md # Orchestrator (routes commands to agents)
+plugin/agents/opensource-forker.md # Stage 1: Fork & strip secrets
+plugin/agents/opensource-sanitizer.md # Stage 2: Independent audit
+plugin/agents/opensource-packager.md # Stage 3: Generate docs
 ```
 
 Each agent file has:

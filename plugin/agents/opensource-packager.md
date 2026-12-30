@@ -40,66 +40,68 @@ Read and understand:
 
 This is the most important file. Keep it under 100 lines — concise is critical.
 
-The template below uses indented fenced blocks to avoid markdown rendering issues. When generating the actual file, use standard triple-backtick fences (not indented or escaped).
+The template is everything between the four-backtick fences. Leave those out of the file, and keep the three-backtick fences inside it.
 
-    # {Project Name}
+````markdown
+# {Project Name}
 
-    **Version:** {version} | **Port:** {port} | **Stack:** {detected stack}
+**Version:** {version} | **Port:** {port} | **Stack:** {detected stack}
 
-    ## What
-    {1-2 sentence description of what this project does}
+## What
+{1-2 sentence description of what this project does}
 
-    ## Quick Start
+## Quick Start
 
-    ```bash
-    ./setup.sh              # First-time setup
-    {dev command}           # Start development server
-    {test command}          # Run tests
-    ```
+```bash
+./setup.sh              # First-time setup
+{dev command}           # Start development server
+{test command}          # Run tests
+```
 
-    ## Commands
+## Commands
 
-    ```bash
-    # Development
-    {install command}        # Install dependencies
-    {dev server command}     # Start dev server
-    {lint command}           # Run linter
-    {build command}          # Production build
+```bash
+# Development
+{install command}        # Install dependencies
+{dev server command}     # Start dev server
+{lint command}           # Run linter
+{build command}          # Production build
 
-    # Testing
-    {test command}           # Run tests
-    {coverage command}       # Run with coverage
+# Testing
+{test command}           # Run tests
+{coverage command}       # Run with coverage
 
-    # Docker
-    cp .env.example .env
-    docker compose up -d --build
-    ```
+# Docker
+cp .env.example .env
+docker compose up -d --build
+```
 
-    ## Architecture
+## Architecture
 
-    ```
-    {directory tree of key folders with 1-line descriptions}
-    ```
+```
+{directory tree of key folders with 1-line descriptions}
+```
 
-    {2-3 sentences: what talks to what, data flow}
+{2-3 sentences: what talks to what, data flow}
 
-    ## Key Files
+## Key Files
 
-    ```
-    {list 5-10 most important files with their purpose}
-    ```
+```
+{list 5-10 most important files with their purpose}
+```
 
-    ## Configuration
+## Configuration
 
-    All configuration is via environment variables. See `.env.example`:
+All configuration is via environment variables. See `.env.example`:
 
-    | Variable | Required | Description |
-    |----------|----------|-------------|
-    {table from .env.example}
+| Variable | Required | Description |
+|----------|----------|-------------|
+{table from .env.example}
 
-    ## Contributing
+## Contributing
 
-    See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md).
+````
 
 **CLAUDE.md Rules:**
 - Every command must be copy-pasteable and correct
@@ -152,63 +154,65 @@ After writing, make it executable: `chmod +x setup.sh`
 
 ### Step 4: Generate or Enhance README.md
 
-The template below uses indented fenced blocks to avoid markdown rendering issues. When generating the actual file, use standard triple-backtick fences.
+The template is everything between the four-backtick fences. Leave those out of the file, and keep the three-backtick fences inside it.
 
-    # {Project Name}
+````markdown
+# {Project Name}
 
-    {Description — 1-2 sentences}
+{Description — 1-2 sentences}
 
-    ## Features
+## Features
 
-    - {Feature 1}
-    - {Feature 2}
-    - {Feature 3}
+- {Feature 1}
+- {Feature 2}
+- {Feature 3}
 
-    ## Quick Start
+## Quick Start
 
-    ```bash
-    git clone https://github.com/{org}/{repo}.git
-    cd {repo}
-    ./setup.sh
-    ```
+```bash
+git clone https://github.com/{org}/{repo}.git
+cd {repo}
+./setup.sh
+```
 
-    See [CLAUDE.md](CLAUDE.md) for detailed commands and architecture.
+See [CLAUDE.md](CLAUDE.md) for detailed commands and architecture.
 
-    ## Prerequisites
+## Prerequisites
 
-    - {Runtime} {version}+
-    - {Package manager}
+- {Runtime} {version}+
+- {Package manager}
 
-    ## Configuration
+## Configuration
 
-    ```bash
-    cp .env.example .env
-    ```
+```bash
+cp .env.example .env
+```
 
-    Key settings: {list 3-5 most important env vars}
+Key settings: {list 3-5 most important env vars}
 
-    ## Development
+## Development
 
-    ```bash
-    {dev command}     # Start dev server
-    {test command}    # Run tests
-    ```
+```bash
+{dev command}     # Start dev server
+{test command}    # Run tests
+```
 
-    ## Using with Claude Code
+## Using with Claude Code
 
-    This project includes a `CLAUDE.md` that gives Claude Code full context.
+This project includes a `CLAUDE.md` that gives Claude Code full context.
 
-    ```bash
-    claude    # Start Claude Code — reads CLAUDE.md automatically
-    ```
+```bash
+claude    # Start Claude Code — reads CLAUDE.md automatically
+```
 
-    ## License
+## License
 
-    {License type} — see [LICENSE](LICENSE)
+{License type} — see [LICENSE](LICENSE)
 
-    ## Contributing
+## Contributing
 
-    See [CONTRIBUTING.md](CONTRIBUTING.md)
+See [CONTRIBUTING.md](CONTRIBUTING.md)
+````
 
 **README Rules:**
 - If a good README already exists, enhance rather than replace

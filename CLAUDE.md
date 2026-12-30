@@ -17,10 +17,10 @@ claude                              # Open Claude Code
 ## Architecture
 
 ```
-skills/opensource/SKILL.md          # Orchestrator — routes commands, chains agents
-agents/opensource-forker.md         # Stage 1: Copy, strip secrets, replace refs
-agents/opensource-sanitizer.md      # Stage 2: Independent audit (read-only)
-agents/opensource-packager.md       # Stage 3: Generate CLAUDE.md, setup.sh, README
+plugin/skills/opensource/SKILL.md      # Orchestrator — routes commands, chains agents
+plugin/agents/opensource-forker.md     # Stage 1: Copy, strip secrets, replace refs
+plugin/agents/opensource-sanitizer.md  # Stage 2: Independent audit (read-only)
+plugin/agents/opensource-packager.md   # Stage 3: Generate CLAUDE.md, setup.sh, README
 ```
 
 **Flow:** User -> Skill (orchestrator) -> Forker -> Sanitizer -> Packager -> User review -> GitHub
@@ -40,13 +40,13 @@ agents/opensource-packager.md       # Stage 3: Generate CLAUDE.md, setup.sh, REA
 ## Key Files
 
 ```
-skills/opensource/SKILL.md          Main skill — the entry point (routes to agents)
-agents/opensource-forker.md         Copies project, strips secrets, generates .env.example
-agents/opensource-sanitizer.md      Scans for leaked secrets, PII, internal refs
-agents/opensource-packager.md       Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
-setup.sh                           One-command installer
-.claude-plugin/plugin.json         Plugin manifest, for installing through a marketplace
-tests/skills/*.test.js             Run the main shell blocks from the files above, and check the patterns and the plugin manifest
+plugin/skills/opensource/SKILL.md      Main skill — the entry point (routes to agents)
+plugin/agents/opensource-forker.md     Copies project, strips secrets, generates .env.example
+plugin/agents/opensource-sanitizer.md  Scans for leaked secrets, PII, internal refs
+plugin/agents/opensource-packager.md   Generates CLAUDE.md, setup.sh, README, LICENSE, CONTRIBUTING
+setup.sh                               One-command installer
+plugin/.claude-plugin/plugin.json      Plugin manifest, for installing through a marketplace
+tests/skills/*.test.js                 Run the main shell blocks from the files above, and check the patterns and the plugin manifest
 ```
 
 ## How It Works

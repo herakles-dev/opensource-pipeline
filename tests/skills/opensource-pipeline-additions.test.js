@@ -20,7 +20,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const ROOT = path.join(__dirname, '..', '..');
+const ROOT = path.join(__dirname, '..', '..', 'plugin');
 const SKILL_MD = path.join(ROOT, 'skills', 'opensource', 'SKILL.md');
 const FORKER_MD = path.join(ROOT, 'agents', 'opensource-forker.md');
 const PACKAGER_MD = path.join(ROOT, 'agents', 'opensource-packager.md');

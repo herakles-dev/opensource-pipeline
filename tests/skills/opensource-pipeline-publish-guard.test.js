@@ -14,7 +14,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const SKILL_MD = path.join(__dirname, '..', '..', 'skills', 'opensource', 'SKILL.md');
+const SKILL_MD = path.join(__dirname, '..', '..', 'plugin', 'skills', 'opensource', 'SKILL.md');
 
 function test(name, fn) {
   try {

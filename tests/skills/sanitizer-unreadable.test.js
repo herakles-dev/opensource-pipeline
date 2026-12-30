@@ -18,7 +18,7 @@ const os = require('os');
 const path = require('path');
 const { spawnSync } = require('child_process');
 
-const repoRoot = path.join(__dirname, '..', '..');
+const repoRoot = path.join(__dirname, '..', '..', 'plugin');
 const agentPath = path.join(repoRoot, 'agents', 'opensource-sanitizer.md');
 const skillPath = path.join(repoRoot, 'skills', 'opensource', 'SKILL.md');
 

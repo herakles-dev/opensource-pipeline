@@ -15,7 +15,8 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..', '..');
+const REPO = path.join(__dirname, '..', '..');
+const ROOT = path.join(REPO, 'plugin');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 
 let passed = 0;
@@ -61,9 +62,9 @@ test('every agent file has the name a plugin install registers it under', () => 
 });
 
 test('README carries the marketplace install line and the plugin command name', () => {
-  const readme = read('README.md');
+  const readme = fs.readFileSync(path.join(REPO, 'README.md'), 'utf8');
   assert.ok(readme.includes(`/plugin install ${manifest.name} --marketplace herakles-dev/claude-plugins`));
-  assert.ok(readme.includes(`/${manifest.name}:opensource fork`));
+  assert.ok(read('README.md').includes(`/${manifest.name}:opensource fork`));
 });
 
 test('README has the privacy, support and example sections the plugin directory asks for', () => {
@@ -85,6 +86,25 @@ test('README has the privacy, support and example sections the plugin directory 
   const calls = new Set(read('skills/opensource/SKILL.md').match(/\bgh (?:api|repo) \w+/g));
   assert.ok(calls.size > 0, 'found no gh calls in SKILL.md');
   for (const call of calls) assert.ok(privacy.includes(call), `Privacy does not mention "${call}"`);
+});
+
+test('the plugin folder holds only files a plugin directory accepts from an individual', () => {
+  const files = [];
+  const walk = (dir, rel) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      assert.ok(!e.isSymbolicLink(), `${rel}${e.name} is a link`);
+      if (e.isDirectory()) walk(path.join(dir, e.name), `${rel}${e.name}/`);
+      else files.push(rel + e.name);
+    }
+  };
+  walk(ROOT, '');
+  assert.deepStrictEqual(files.sort(), [
+    '.claude-plugin/icon.png', '.claude-plugin/plugin.json', 'LICENSE', 'README.md',
+    'agents/opensource-forker.md', 'agents/opensource-packager.md', 'agents/opensource-sanitizer.md',
+    'skills/opensource/SKILL.md',
+  ]);
+  for (const f of files.filter((n) => !n.endsWith('.png'))) assert.ok(!read(f).startsWith('#!'), `${f} starts with #!`);
+  assert.strictEqual(read('LICENSE'), fs.readFileSync(path.join(REPO, 'LICENSE'), 'utf8'), 'the two LICENSE files differ');
 });
 
 console.log(`\nPassed: ${passed}`);
